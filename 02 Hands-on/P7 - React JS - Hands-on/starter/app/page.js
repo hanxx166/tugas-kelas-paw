@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 export default function Beranda() {
   const [matkul, setMatkul] = useState([]);
   const [pesan, setPesan] = useState("");
+  const [errors, setErrors] = useState({});
   const [form, setForm] = useState({
     kode: "",
     nama: "",
@@ -36,6 +37,7 @@ export default function Beranda() {
   async function kirimForm(event) {
     event.preventDefault();
     setPesan("");
+    setErrors({});
 
     try {
       const respons = await fetch("http://localhost:8000/matkul", {
@@ -51,13 +53,14 @@ export default function Beranda() {
         setForm({ kode: "", nama: "", sks: "" });
         await muatMatkul();
       } else if (respons.status === 422) {
-        setPesan(hasil.detail?.[0]?.msg ?? "Data tidak valid.");
-      } else {
-        setPesan(
-          typeof hasil.detail === "string"
-            ? hasil.detail
-            : `Gagal menyimpan: HTTP ${respons.status}`
-        );
+        const detail = hasil.detail?.[0];
+        const field = detail?.loc?.at(-1);
+
+        if (field && ["kode", "nama", "sks"].includes(field)) {
+          setErrors({ [field]: detail.msg });
+        } else {
+          setPesan(detail?.msg ?? "Data tidak valid.");
+        }
       }
     } catch (error) {
       setPesan(`Tidak bisa menghubungi API: ${error.message}`);
@@ -89,16 +92,13 @@ export default function Beranda() {
             placeholder="IF25-22014"
             required
           />
+          {errors.kode && <small role="alert">{errors.kode}</small>}
         </label>
 
         <label>
           Nama
-          <input
-            name="nama"
-            value={form.nama}
-            onChange={ubahForm}
-            required
-          />
+          <input name="nama" value={form.nama} onChange={ubahForm} required />
+          {errors.nama && <small role="alert">{errors.nama}</small>}
         </label>
 
         <label>
@@ -112,6 +112,7 @@ export default function Beranda() {
             onChange={ubahForm}
             required
           />
+          {errors.sks && <small role="alert">{errors.sks}</small>}
         </label>
 
         <button type="submit">Tambah</button>
@@ -122,4 +123,3 @@ export default function Beranda() {
 
 // TODO 2: tombol Ambil mata kuliah, total SKS di atas, batas 20 + B SKS (butuh "use client")
 // TODO 3: ganti array tetap dengan data dari /matkul.json (useEffect, teks memuat, pesan gagal)
-
