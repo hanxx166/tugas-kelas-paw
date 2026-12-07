@@ -53,6 +53,6 @@ def tambah_matkul(data: MatkulInput, db: Session = Depends(get_db)):
         sks=data.sks,
     )
     db.add(matkul)
-    db.commit()
+    # db.commit()
     db.refresh(matkul)
     return matkul
