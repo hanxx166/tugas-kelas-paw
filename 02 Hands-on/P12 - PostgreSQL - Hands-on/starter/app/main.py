@@ -1,6 +1,6 @@
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -17,15 +17,14 @@ app.add_middleware(
 
 
 class MatkulInput(BaseModel):
-    kode: str
-    nama: str
-    sks: int
+    kode: str = Field(pattern=r"^IF\d{2}-\d{5}$")
+    nama: str = Field(min_length=3)
+    sks: int = Field(ge=1, le=6)
 
 
 class MatkulOutput(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: int
     kode: str
     nama: str
     sks: int
@@ -33,8 +32,17 @@ class MatkulOutput(BaseModel):
 
 # TODO: GET /matkul dan POST /matkul memakai basis data (409 bila kode sudah ada)
 @app.get("/matkul", response_model=list[MatkulOutput])
-def get_matkul(db: Session = Depends(get_db)):
-    statement = select(Matkul).order_by(Matkul.nama)
+def get_matkul(
+    sks: int | None = None,
+    batas: int = 12,
+    db: Session = Depends(get_db),
+):
+    statement = select(Matkul)
+
+    if sks is not None:
+        statement = statement.where(Matkul.sks == sks)
+
+    statement = statement.order_by(Matkul.nama).limit(batas)
     return db.scalars(statement).all()
 
 
@@ -44,7 +52,7 @@ def tambah_matkul(data: MatkulInput, db: Session = Depends(get_db)):
     if sudah_ada:
         raise HTTPException(
             status_code=409,
-            detail="Kode mata kuliah sudah terdaftar",
+            detail="Kode mata kuliah sudah ada",
         )
 
     matkul = Matkul(
@@ -53,6 +61,6 @@ def tambah_matkul(data: MatkulInput, db: Session = Depends(get_db)):
         sks=data.sks,
     )
     db.add(matkul)
-    # db.commit()
+    db.commit()
     db.refresh(matkul)
     return matkul
