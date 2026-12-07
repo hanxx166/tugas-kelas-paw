@@ -29,3 +29,17 @@ JOIN matkul AS mk ON mk.id = k.matkul_id
 WHERE m.nim = '124140217'
   AND k.semester = 5
 ORDER BY mk.kode;
+
+-- Todo 1.3: tampilkan KRS semester 3 dengan data mahasiswa dan mata kuliah.
+SELECT m.nim,
+       m.nama AS nama_mahasiswa,
+       k.semester,
+       mk.kode AS kode_mata_kuliah,
+       mk.nama AS nama_mata_kuliah,
+       mk.sks
+FROM krs AS k
+JOIN mahasiswa AS m ON m.id = k.mahasiswa_id
+JOIN matkul AS mk ON mk.id = k.matkul_id
+WHERE k.semester = 3
+ORDER BY m.nim, mk.kode;
+
