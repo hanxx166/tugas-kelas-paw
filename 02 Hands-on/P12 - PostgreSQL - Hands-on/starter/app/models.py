@@ -11,4 +11,5 @@ class Matkul(Base):
     id = mapped_column(Integer, primary_key=True)
     kode = mapped_column(String(12), unique=True, nullable=False)
     nama = mapped_column(Text, nullable=False)
+    deskripsi = mapped_column(Text, nullable=True)
     sks = mapped_column(Integer, nullable=False)
