@@ -43,3 +43,13 @@ JOIN matkul AS mk ON mk.id = k.matkul_id
 WHERE k.semester = 3
 ORDER BY m.nim, mk.kode;
 
+-- Todo 1.4: jumlahkan SKS semua KRS tiap mahasiswa, tampilkan yang lebih dari 6.
+SELECT m.nim,
+       m.nama AS nama_mahasiswa,
+       SUM(mk.sks) AS total_sks
+FROM mahasiswa AS m
+JOIN krs AS k ON k.mahasiswa_id = m.id
+JOIN matkul AS mk ON mk.id = k.matkul_id
+GROUP BY m.id, m.nim, m.nama
+HAVING SUM(mk.sks) > 6
+ORDER BY total_sks DESC, m.nim;
